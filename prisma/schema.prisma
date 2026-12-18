@@ -1,0 +1,190 @@
+
+// generator client {
+//   provider = "prisma-client-js"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+model clients {
+  id         String   @id @default(uuid()) @db.Uuid
+  msisdn     String   @unique @db.VarChar(16)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @updatedAt @db.Timestamptz(6)
+
+  pin_credentials pin_credentials?
+  ussd_sessions   ussd_sessions[]
+
+  @@map("clients")
+}
+
+model pin_credentials {
+  id              String    @id @default(uuid()) @db.Uuid
+  client_id       String    @unique @db.Uuid
+  pin_hash        String    @db.VarChar(255)
+  failed_attempts Int       @default(0) @db.SmallInt
+  locked_until    DateTime? @db.Timestamptz(6)
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime  @updatedAt @db.Timestamptz(6)
+
+  client clients @relation(fields: [client_id], references: [id], onDelete: Restrict)
+
+  @@map("pin_credentials")
+}
+
+model ussd_sessions {
+  id               String   @id @default(uuid()) @db.Uuid
+  session_id       String   @unique @db.VarChar(50)
+  client_id        String   @db.Uuid
+  language         String   @db.VarChar(5)
+  current_step     String   @db.VarChar(40)
+  context          Json     @default("{}") @db.JsonB
+  status           String   @db.VarChar(20)
+  last_activity_at DateTime @db.Timestamptz(6)
+  expires_at       DateTime @db.Timestamptz(6)
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  client   clients    @relation(fields: [client_id], references: [id], onDelete: Restrict)
+  payments payments?
+
+  @@index([client_id, status])
+  @@index([expires_at])
+  @@map("ussd_sessions")
+}
+
+model merchants {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique @db.VarChar(20)
+  name       String   @db.VarChar(100)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @updatedAt @db.Timestamptz(6)
+
+  payments payments[]
+
+  @@map("merchants")
+}
+
+model payments {
+  id              String   @id @default(uuid()) @db.Uuid
+  reference       String   @unique @db.VarChar(50)
+  session_id      String   @unique @db.Uuid
+  merchant_id     String   @db.Uuid
+  amount          Int
+  status          String   @db.VarChar(20)
+  idempotency_key String   @unique @db.Uuid
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @updatedAt @db.Timestamptz(6)
+
+  session       ussd_sessions        @relation(fields: [session_id], references: [id], onDelete: Restrict)
+  merchant      merchants            @relation(fields: [merchant_id], references: [id], onDelete: Restrict)
+  attempts      payment_attempts[]
+  notifications payment_notifications[]
+
+  @@index([status, created_at])
+  @@map("payments")
+}
+
+model payment_attempts {
+  id             String   @id @default(uuid()) @db.Uuid
+  payment_id     String   @db.Uuid
+  attempt_number Int      @db.SmallInt
+  attempted_at   DateTime @db.Timestamptz(6)
+  result         String   @db.VarChar(25)
+  error_message  String?  @db.Text
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  payment payments @relation(fields: [payment_id], references: [id], onDelete: Restrict)
+
+  @@unique([payment_id, attempt_number])
+  @@index([payment_id])
+  @@map("payment_attempts")
+}
+
+model payment_notifications {
+  id                String   @id @default(uuid()) @db.Uuid
+  payment_id        String   @db.Uuid
+  external_event_id String   @db.VarChar(100)
+  source            String   @db.VarChar(50)
+  status            String   @db.VarChar(20)
+  message           String?  @db.Text
+  received_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  payment payments @relation(fields: [payment_id], references: [id], onDelete: Restrict)
+
+  @@unique([source, external_event_id])
+  @@index([payment_id])
+  @@map("payment_notifications")
+}
+
+model products {
+  id              String   @id @default(uuid()) @db.Uuid
+  code            String   @unique @db.VarChar(30)
+  name_fr         String   @db.VarChar(80)
+  name_en         String   @db.VarChar(80)
+  service_address String   @db.VarChar(255)
+  is_active       Boolean  @default(true)
+  display_order   Int      @db.SmallInt
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @updatedAt @db.Timestamptz(6)
+
+  change_logs product_change_logs[]
+  health      product_health?
+
+  @@map("products")
+}
+
+model operators {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique @db.VarChar(50)
+  display_name String   @db.VarChar(100)
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  change_logs product_change_logs[]
+
+  @@map("operators")
+}
+
+model product_change_logs {
+  id          String   @id @default(uuid()) @db.Uuid
+  product_id  String   @db.Uuid
+  operator_id String   @db.Uuid
+  field_name  String   @db.VarChar(50)
+  old_value   Json     @db.JsonB
+  new_value   Json     @db.JsonB
+  changed_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  product  products  @relation(fields: [product_id], references: [id], onDelete: Restrict)
+  operator operators @relation(fields: [operator_id], references: [id], onDelete: Restrict)
+
+  @@index([product_id, changed_at])
+  @@map("product_change_logs")
+}
+
+model product_health {
+  product_id            String    @id @db.Uuid
+  consecutive_failures  Int       @default(0)
+  last_success_at       DateTime? @db.Timestamptz(6)
+  last_error_at         DateTime? @db.Timestamptz(6)
+  last_error_message    String?   @db.Text
+  updated_at            DateTime  @updatedAt @db.Timestamptz(6)
+
+  product products @relation(fields: [product_id], references: [id], onDelete: Restrict)
+
+  @@map("product_health")
+}
