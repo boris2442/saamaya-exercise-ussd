@@ -2,11 +2,11 @@
 import "dotenv/config";
 
 // import { PrismaClient } from "@prisma/client";
-import { PrismaClient } from "../src/generated/prisma/client";
+
 import { PrismaPg } from "@prisma/adapter-pg";
 import { randomBytes, scrypt } from "node:crypto";
 import process from "node:process";
-
+import { PrismaClient } from "../src/generated/prisma/client.js";
 // --------------------------------------------------
 // 1. Initialisation de Prisma avec PostgreSQL
 // --------------------------------------------------

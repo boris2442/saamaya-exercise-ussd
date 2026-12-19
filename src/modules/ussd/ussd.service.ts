@@ -2,6 +2,11 @@ import { prisma } from "../../config/database.js";
 import { verifyClientPin } from "../authentification/pin.service.js";
 import { processMerchantPayment } from "../payments/payments.service.js";
 import {
+  getActiveMenuProducts,
+  recordProductFailure,
+  recordProductSuccess,
+} from "../products/products.service.js";
+import {
   findOrCreateSession,
   updateSessionStep,
 } from "../sessions/sessions.service.js";
@@ -25,12 +30,6 @@ interface SessionContext {
   merchantName?: string;
   amount?: number;
   pinAttempts?: number;
-}
-
-function formatMenu(lang: Lang): string {
-  return lang === "FR"
-    ? "Menu:\n1. Payer un marchand\n2. Boutique\n3. Transport"
-    : "Menu:\n1. Pay a merchant\n2. Shop\n3. Transport";
 }
 
 function formatLanguageScreen(invalidChoice = false): string {
@@ -70,6 +69,23 @@ function parseValidAmount(raw: string): number | null {
   return value;
 }
 
+async function buildMenuMessage(lang: Lang): Promise<string> {
+  const activeProducts = await getActiveMenuProducts();
+
+  if (activeProducts.length === 0) {
+    return lang === "FR"
+      ? "Menu:\nAucun service disponible."
+      : "Menu:\nNo service available.";
+  }
+
+  const lines = activeProducts.map((product, index) => {
+    const label = lang === "FR" ? product.name_fr : product.name_en;
+    return `${index + 1}. ${label}`;
+  });
+
+  return `Menu:\n${lines.join("\n")}`;
+}
+
 export async function processUssd(input: UssdInput): Promise<UssdResponse> {
   const saisie = input.saisie.trim();
   const session = await findOrCreateSession(input.sessionId, input.msisdn);
@@ -84,7 +100,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
 
       return {
         action: "CONTINUER",
-        message: formatMenu(language),
+        message: await buildMenuMessage(language),
       };
     }
 
@@ -94,9 +110,23 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
     };
   }
 
-  // ÉTAPE 2 : MENU PRINCIPAL
+  // ÉTAPE 2 : MENU PRINCIPAL DYNAMIQUE
   if (session.current_step === "MENU") {
-    if (saisie === "1") {
+    const activeProducts = await getActiveMenuProducts();
+    const index = /^\d+$/.test(saisie) ? Number(saisie) - 1 : -1;
+    const selectedProduct = index >= 0 ? activeProducts[index] : undefined;
+
+    if (!selectedProduct) {
+      const prefix =
+        currentLang === "FR" ? "Choix invalide.\n" : "Invalid choice.\n";
+      return {
+        action: "CONTINUER",
+        message: `${prefix}${await buildMenuMessage(currentLang)}`,
+      };
+    }
+
+    if (selectedProduct.code === "PAYMENT") {
+      await recordProductSuccess("PAYMENT");
       await updateSessionStep(
         session.session_id,
         "MERCHANT_CODE",
@@ -109,22 +139,31 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       };
     }
 
-    if (saisie === "2" || saisie === "3") {
-      const label = saisie === "2" ? "Boutique" : "Transport";
+    const label =
+      currentLang === "FR" ? selectedProduct.name_fr : selectedProduct.name_en;
+
+    // Simulation simple d'indisponibilité si l'adresse commence par "down://"
+    if (selectedProduct.service_address.startsWith("down://")) {
+      await recordProductFailure(
+        selectedProduct.code,
+        `Service indisponible (${selectedProduct.service_address})`
+      );
       return {
         action: "TERMINER",
         message:
           currentLang === "FR"
-            ? `${label}: service en attente.`
-            : `${label}: service pending.`,
+            ? `${label}: service indisponible.`
+            : `${label}: service unavailable.`,
       };
     }
 
-    const prefix =
-      currentLang === "FR" ? "Choix invalide.\n" : "Invalid choice.\n";
+    await recordProductSuccess(selectedProduct.code);
     return {
-      action: "CONTINUER",
-      message: `${prefix}${formatMenu(currentLang)}`,
+      action: "TERMINER",
+      message:
+        currentLang === "FR"
+          ? `${label}: service en attente.`
+          : `${label}: service pending.`,
     };
   }
 
@@ -134,7 +173,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       await updateSessionStep(session.session_id, "MENU", currentLang, {});
       return {
         action: "CONTINUER",
-        message: formatMenu(currentLang),
+        message: await buildMenuMessage(currentLang),
       };
     }
 
@@ -179,7 +218,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       await updateSessionStep(session.session_id, "MENU", currentLang, {});
       return {
         action: "CONTINUER",
-        message: formatMenu(currentLang),
+        message: await buildMenuMessage(currentLang),
       };
     }
 
@@ -235,7 +274,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       await updateSessionStep(session.session_id, "MENU", currentLang, {});
       return {
         action: "CONTINUER",
-        message: formatMenu(currentLang),
+        message: await buildMenuMessage(currentLang),
       };
     }
 
@@ -303,7 +342,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       await updateSessionStep(session.session_id, "MENU", currentLang, {});
       return {
         action: "CONTINUER",
-        message: formatMenu(currentLang),
+        message: await buildMenuMessage(currentLang),
       };
     }
 
@@ -328,7 +367,7 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
       };
     }
 
-   const result = await verifyClientPin(input.msisdn, saisie);
+    const result = await verifyClientPin(input.msisdn, saisie);
 
     if (!result.valid) {
       const attempts = (ctx.pinAttempts ?? 0) + 1;
@@ -437,4 +476,3 @@ export async function processUssd(input: UssdInput): Promise<UssdResponse> {
         : "An error occurred.",
   };
 }
-

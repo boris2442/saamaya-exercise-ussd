@@ -9,7 +9,7 @@ export type PinFailureReason = "FORMAT" | "NOT_FOUND" | "MISMATCH";
 
 export interface PinVerificationResult {
   valid: boolean;
-  reason?: PinFailureReason;
+reason?: PinFailureReason | undefined;
 }
 
 export interface PinAttemptResult {
@@ -17,7 +17,7 @@ export interface PinAttemptResult {
   locked: boolean;
   attempts: number;
   remaining: number;
-  reason?: PinFailureReason;
+reason?: PinFailureReason | undefined;
 }
 
 function derivePinKeyHex(pin: string, salt: string): Promise<string> {

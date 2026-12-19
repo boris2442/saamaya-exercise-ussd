@@ -1,4 +1,5 @@
 import { prisma } from "../../config/database.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 const SESSION_DURATION = 60 * 1000;
 
@@ -80,7 +81,9 @@ export async function updateSessionStep(
       last_activity_at: now,
       expires_at: new Date(now.getTime() + SESSION_DURATION),
       ...(language ? { language } : {}),
-      ...(context !== undefined ? { context } : {}),
+      ...(context !== undefined
+        ? { context: context as Prisma.InputJsonValue }
+        : {}),
     },
   });
 }
