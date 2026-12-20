@@ -149,7 +149,7 @@ export async function recordProductFailure(
     },
   });
 
-  if (nextFailures >= FAILURE_ALERT_THRESHOLD) {
+  if (nextFailures === FAILURE_ALERT_THRESHOLD) {
     console.error(
       `[ALERTE PRODUIT] code=${product.code} adresse=${product.service_address} echecs_consecutifs=${nextFailures} erreur="${errorMessage}" date=${now.toISOString()}`
     );
