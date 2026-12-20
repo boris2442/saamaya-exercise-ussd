@@ -27,13 +27,8 @@
 * **Vérifier `S-101` en lecture seule :** contrôler l'état réel de `R-771` et `R-772` en base de données et vérifier si un double débit existe.
 * **Sécuriser et alerter :** prévenir immédiatement le responsable technique de permanence de la panne `boutique`, du doublon potentiel `S-101` et de l'exposition du PIN dans les journaux.
 
-## 4. Ce que je ne fais pas sans autorisation, et à qui je la demande
-* **Aucun remboursement ni ajustement manuel** sur le compte client (`S-101`), et aucune suppression/modification directe des écritures financières en base.
-* **Aucune suppression de journaux** (même pour masquer le PIN) afin de préserver les preuves d'audit.
-* **Aucune coupure définitive** ou redéploiement majeur sur un service tiers sans accord.
-* **À qui demander :** au responsable technique (lead) pour les opérations système/sécurité (purge sécurisée des logs après audit, redémarrage/correctif) et au responsable finance/opérations pour toute régularisation financière envers le client.
 
-## 5. Correction durable et test qui prouve qu'elle fonctionne
+## 4. Correction durable et test qui prouve qu'elle fonctionne
 * **Correction durable :**
   * **Idempotence des paiements et gestion des timeouts :** conserver la même référence/clé d'idempotence pour une confirmation donnée ; en cas de dépassement de délai, passer la transaction en statut `PENDING` sans jamais relancer un nouvel envoi sous une nouvelle référence, et rendre le traitement des notifications asynchrones idempotent.
   * **Sécurité des journaux :** ne jamais logger la saisie brute à l'étape `PIN` (masquage systématique ou omission).

@@ -70,6 +70,7 @@ Démarrer le serveur
 Pour exécuter la suite de tests couvrant les règles 4, 5, 6 et 7 :
 ```bash
 npx tsx --env-file=.env --test tests/rules-4-5-6.test.ts tests/rule-7-pin-security.test.ts
+npx tsx scripts/simulateur.tsx
 ```
 > **Note :** Le test de la règle 6 dure au moins **16 secondes** car il vérifie réellement le passage de `PENDING` à `SUCCESS` après le délai simulé de 15 secondes.
 ---
@@ -171,6 +172,8 @@ Authentification opérateur : la traçabilité d'audit s'appuie sur un opérateu
 7. Déclaration d'aide reçue
 Conformément aux règles de l'exercice :
 Un outil d'IA (Gemini) a été utilisé comme appui pour :
+Automatiser les taches repetitives
+
 le branchement du menu dynamique dans `ussd.service.ts` à partir des fonctions de `products.service.ts`,
 la correction de quelques erreurs de typage strict TypeScript (`npx tsc --noEmit`),
 la structuration et la rédaction de `INCIDENT_NOTE.md` et du présent `README.md`.

@@ -39,11 +39,11 @@ app.use(
     err: unknown,
     _req: express.Request,
     res: express.Response,
-    _next: express.NextFunction
+    _next: express.NextFunction,
   ) => {
     console.error("Unhandled HTTP error:", err);
     res.status(500).json({ error: "Erreur interne du serveur." });
-  }
+  },
 );
 
 export default app;
