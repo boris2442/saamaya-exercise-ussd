@@ -54,6 +54,14 @@ export async function handleUssd(
         });
       }
 
+
+      if (error.message === "SESSION_TERMINATED") {
+  return res.status(200).json({
+    action: "TERMINER",
+    message: "Cette session est déjà terminée. Composez *000#.",
+  });
+}
+
       if (error.message === "SESSION_CLIENT_MISMATCH") {
         return res.status(400).json({
           error: "Session invalide pour ce numero.",
