@@ -1,77 +1,10 @@
-1. Bilan de ce que nous avons réellement testé
-Voici mon état des lieux, sans prétendre que quelque chose est validé alors que nous ne l'avons pas vérifié.
-Tests effectués
-Fonctionnalité	État
-Connexion à PostgreSQL et Prisma	Validée
-Création et gestion des sessions	Testée
-Choix de la langue	Parcours testé, anglais à revérifier
-Recherche du marchand	Testée : marchand inconnu refusé, marchand valide accepté
-Saisie du montant	Testée avec 10 000 FCFA
-Confirmation du paiement	Testée
-PIN incorrect puis PIN correct	Testé
-Blocage après 3 PIN incorrects	Testé
-Paiement réussi	Testé avec 10 000 FCFA
-À tester ou à confirmer
-- Paiement refusé avec exactement 2 000 FCFA.
-- Paiement réussi avec exactement 1 000 FCFA.
-- Paiement en attente avec exactement 3 000 FCFA et notification tardive.
-- Déblocage automatique du PIN après 15 minutes.
-- Annulation avant confirmation et absence de paiement.
-- Protection contre une double confirmation.
-- Expiration d'une session après 60 secondes.
-- Retour à l'écran précédent avec 0 et au menu avec 00.
-- Limite de 160 caractères par écran.
-- Validation des montants de 500 à 100 000 FCFA.
-Ces exigences figurent dans les pages 1 à 3 du sujet. Exercice_pratique_USSD_Saamaya(6).pdf
-
-2. La partie que nous avons négligée : l'exploitation du service
-C'est précisément là que tu fais référence à /sante.
-
-Le sujet demande cinq choses dans cette partie :
-Exigence	Ce qu'il faut réaliser
-Routage des produits	Enregistrer les 3 produits dans une table
-Activation/désactivation	Désactiver Boutique sans redémarrer le serveur
-Traçabilité	Enregistrer qui a changé quoi et quand
-Santé	Créer GET /sante pour afficher l'état de chaque produit
-Alertes	Journaliser une alerte après 3 échecs consécutifs d'un produit
-Exercice_pratique_USSD_Saamaya(6).pdf
-Ce que devra montrer notre route /sante
-Paiement
-Exemple : opérationnel
-
-Boutique
-Exemple : désactivé
-
-Transport
-Exemple : opérationnel
-
-Illustration du résultat attendu, pas l'état actuel de ton application.
-3. Il reste aussi le travail d'exploitation et de livraison
-Nous devons encore préparer :
-- La note d'incident à partir du journal fourni dans le sujet.
-- Le diagnostic du risque de double débit.
-- L'analyse des trois erreurs successives de Boutique.
-- Les actions des 15 premières minutes d'un incident.
-- Les corrections durables et leurs tests.
-- Le README, les tests automatiques et l'historique Git.
-Exercice_pratique_USSD_Saamaya(6).pdf
-Et enfin, la restitution de 45 minutes : démonstration, modification du parcours, simulation d'une panne et questions. Exercice_pratique_USSD_Saamaya(6).pdf
-
-4. Dans quel ordre allons-nous avancer ?
-Je te propose de ne plus avancer au hasard.
-1. Terminer et sécuriser la partie PIN
-   
-   Corriger le déblocage automatique après expiration.
-2. Terminer les tests de paiement
-   
-   Succès, refus, attente, notification tardive, doublons et annulation.
-3. Construire la partie exploitation
-   
-   Routage, activation/désactivation, journal d'audit, route /sante et alertes.
-4. Rédiger la note d'incident
-   
-   À partir du scénario fourni dans le document.
-5. Préparer la livraison et la restitution
-   
-   Tests automatiques, README, Git et entraînement à la présentation.
-Ma recommandation : arrêtons momentanément les nouvelles fonctionnalités de paiement. Terminons le problème du PIN, puis passons à la partie exploitation.
+1. Terminer la Partie 2
+   Constater l'alerte dans le terminal Express et vérifier la configuration finale des produits.
+2. Reprendre les scénarios de paiement
+   Tester exactement 1 000, 2 000 et 3 000 FCFA, puis vérifier les références et les notifications tardives.
+3. Tester les règles de sécurité et de session
+   Double confirmation, expiration, retour arrière, annulation, coupure avant confirmation et protection du PIN.
+4. Faire les tests automatisés
+   Vérifier les exigences de sécurité et d'idempotence avec des tests reproductibles.
+5. Préparer les livrables
+   README, note d'incident, dépôt Git et démonstration.

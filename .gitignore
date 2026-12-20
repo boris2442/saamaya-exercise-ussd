@@ -1,2 +1,6 @@
 node_modules
 .env
+.cursor
+.claude/skills
+.devin
+.agents/skills
