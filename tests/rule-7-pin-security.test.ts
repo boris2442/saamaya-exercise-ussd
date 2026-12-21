@@ -8,6 +8,8 @@ import path from "node:path";
 import { prisma } from "../src/config/database.js";
 import { processUssd } from "../src/modules/ussd/ussd.service.js";
 
+// Fonction utilitaire pour collecter tous les fichiers .log dans un répertoire et ses sous-répertoires
+
 function collectLogFiles(dir: string, acc: string[] = []): string[] {
   if (!fs.existsSync(dir)) return acc;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

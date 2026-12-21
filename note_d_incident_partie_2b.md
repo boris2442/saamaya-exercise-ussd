@@ -2,7 +2,7 @@
 
 ## 1. Faits constatés
 * **Risque de double débit sur la session `S-101` (5 000 FCFA, marchand `4839`) :**
-  * `10:02:11` : saisie du PIN (`4821`) en clair dans les journaux (`session=S-101 ecran PIN saisie=4821`) — anomalie de sécurité majeure.
+  * `10:02:11` : saisie du PIN (`4821`) en clair dans les journaux (`session=S-101 ecran PIN saisie=PIN`) — anomalie de sécurité majeure.
   * `10:02:12` : premier envoi de paiement (`ref=R-771`, `montant=5000`, `marchand=4839`).
   * `10:02:27` : dépassement de délai après 15 secondes (`paiement delai_depasse ref=R-771`).
   * `10:02:28`–`10:02:29` : second envoi avec une nouvelle référence (`ref=R-772`) qui réussit immédiatement (`paiement=succes ref=R-772`).
@@ -28,7 +28,24 @@
 * **Sécuriser et alerter :** prévenir immédiatement le responsable technique de permanence de la panne `boutique`, du doublon potentiel `S-101` et de l'exposition du PIN dans les journaux.
 
 
-## 4. Correction durable et test qui prouve qu'elle fonctionne
+
+## 4. Ce que je ne fais pas sans autorisation
+
+* Je ne supprime ni ne modifie aucune transaction (`R-771` ou `R-772`) avant d'avoir établi leur état réel.
+* Je ne déclenche aucun remboursement manuel sans validation du responsable habilité.
+* Je ne redémarre pas les services et ne modifie pas leur configuration sans accord du responsable technique.
+* Je ne supprime pas les journaux : ils constituent des preuves nécessaires à l'analyse de l'incident.
+
+**Personnes à contacter :**
+* Le responsable technique pour la panne de `boutique`, la sécurisation des journaux et la correction du mécanisme de paiement.
+* Le responsable des opérations ou des paiements pour confirmer le risque de double débit et autoriser toute éventuelle régularisation financière.
+
+
+
+
+
+
+## 5. Correction durable et test qui prouve qu'elle fonctionne
 * **Correction durable :**
   * **Idempotence des paiements et gestion des timeouts :** conserver la même référence/clé d'idempotence pour une confirmation donnée ; en cas de dépassement de délai, passer la transaction en statut `PENDING` sans jamais relancer un nouvel envoi sous une nouvelle référence, et rendre le traitement des notifications asynchrones idempotent.
   * **Sécurité des journaux :** ne jamais logger la saisie brute à l'étape `PIN` (masquage systématique ou omission).

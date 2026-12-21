@@ -6,7 +6,7 @@ import { processMerchantPayment } from "../src/modules/payments/payments.service
 const MSISDN = "237600000001";
 const MERCHANT_CODE = "4839";
 const PIN = "1234";
-
+//function to run the payment flow for a given amount
 async function runPaymentFlow(amount: "1000" | "2000" | "3000") {
   const sessionId = `e2e-${amount}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const steps = ["1", "1", MERCHANT_CODE, amount, "1", PIN];
@@ -35,7 +35,7 @@ async function runPaymentFlow(amount: "1000" | "2000" | "3000") {
 
   return { session, payment, lastResponse };
 }
-
+// function to run the main test flow
 async function main() {
   console.log("--- 1. Test 1000 FCFA (succès immédiat) ---");
   const res1000 = await runPaymentFlow("1000");

@@ -39,8 +39,8 @@ Git
 Étapes d'installation
 Cloner le dépôt et installer les dépendances
 ```bash
-   git clone https://github.com/boris2442/saamaya-exercise-ussd
-   cd samayaa-exercise
+  git clone https://github.com/boris2442/saamaya-exercise-ussd
+cd saamaya-exercise-ussd
    npm install
    ```
 Configurer les variables d'environnement
@@ -54,6 +54,7 @@ Appliquer le schéma Prisma, générer le client et peupler la base
    npx prisma generate
    npx prisma migrate deploy
    npx tsx --env-file=.env prisma/seed.ts
+   npx prisma studio
    ```
 (En développement local si vous n'utilisez pas encore les migrations : `npx prisma db push`.)
 Vérifier la compilation TypeScript
@@ -70,7 +71,7 @@ Démarrer le serveur
 Pour exécuter la suite de tests couvrant les règles 4, 5, 6 et 7 :
 ```bash
 npx tsx --env-file=.env --test tests/rules-4-5-6.test.ts tests/rule-7-pin-security.test.ts
-npx tsx scripts/simulateur.tsx
+npx tsx scripts/simulateur.ts
 ```
 > **Note :** Le test de la règle 6 dure au moins **16 secondes** car il vérifie réellement le passage de `PENDING` à `SUCCESS` après le délai simulé de 15 secondes.
 ---
