@@ -170,12 +170,15 @@ Service de paiement simulé : les comportements (`1000`, `2000`, `3000` FCFA) et
 Produits « Boutique » et « Transport » : ce sont des écrans d'attente dédiés à la démonstration du routage dynamique, de `GET /sante` et des alertes (`down://` pour simuler une panne).
 Authentification opérateur : la traçabilité d'audit s'appuie sur un opérateur de démonstration (`admin.demo`).
 ---
-7. Déclaration d'aide reçue
-Conformément aux règles de l'exercice :
-Un outil d'IA (Gemini) a été utilisé comme appui pour :
-Automatiser les taches repetitives
+## 7. Déclaration d'aide reçue
 
-le branchement du menu dynamique dans `ussd.service.ts` à partir des fonctions de `products.service.ts`,
-la correction de quelques erreurs de typage strict TypeScript (`npx tsc --noEmit`),
-la structuration et la rédaction de `INCIDENT_NOTE.md` et du présent `README.md`.
-L'ensemble du code a été relu, compilé et testé localement afin de pouvoir être expliqué et modifié en autonomie lors de la restitution.
+Conformément aux consignes de l'exercice, je déclare avoir utilisé **Gemini (outil d'intelligence artificielle)** comme outil d'assistance ponctuelle durant le développement.
+
+Cette assistance a principalement porté sur les points suivants :
+
+- L'automatisation de certaines tâches répétitives au cours du développement ;
+- L'intégration du menu dynamique dans `ussd.service.ts`, en s'appuyant sur les fonctions définies dans `products.service.ts` ;
+- L'identification et la correction de certaines erreurs de typage strict TypeScript, notamment lors de la vérification avec `npx tsc --noEmit` ;
+- L'organisation et l'amélioration rédactionnelle de la documentation, notamment `INCIDENT_NOTE.md` et le présent `README.md`.
+
+**Je reste responsable de l'ensemble du travail réalisé.** Les propositions générées avec l'aide de cet outil ont été examinées, adaptées et vérifiées. Le code a été compilé et testé localement afin de m'assurer de sa cohérence et de ma capacité à expliquer les choix techniques, à diagnostiquer les problèmes et à apporter des modifications de manière autonome lors de la restitution.
