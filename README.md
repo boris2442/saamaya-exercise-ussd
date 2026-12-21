@@ -14,6 +14,18 @@ Base de données & ORM : PostgreSQL, Prisma ORM
 Tests & Outillage : `node:test` + `tsx` pour l'exécution directe des tests TypeScript
 Organisation des principaux modules
 ```text
+
+### Documents de conception
+
+Le dossier `public/` contient également les documents de conception du système :
+
+- **Cahier de conception technique** : présentation de l'architecture et des choix techniques.
+- **Diagramme de cas d'utilisation (Use Case)** : représentation des acteurs et des fonctionnalités du système.
+- **Diagramme de classes** : représentation de la structure des principales entités et de leurs relations.
+- **Diagramme de séquence**, si présent : représentation des interactions entre les composants au cours du parcours USSD.
+
+
+
 prisma/
   schema.prisma                  # Modèle de données (sessions, paiements, produits, santé, audit)
   seed.ts                        # Données de démonstration (client, marchand, opérateur, produits)
@@ -30,6 +42,9 @@ tests/
   rule-7-pin-security.test.ts    # Tests automatisés : confidentialité du PIN
 INCIDENT_NOTE.md                 # Analyse d'incident (Partie 2B)
 ```
+
+
+
 ---
 2. Installation rapide (moins de 10 minutes)
 Prérequis
